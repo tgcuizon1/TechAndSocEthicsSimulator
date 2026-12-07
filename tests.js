@@ -1,0 +1,31 @@
+'use strict';
+const assert=require('assert');
+const m=require('./model.js');
+assert.equal(m.decisions.length,6);
+assert.equal(m.indicators.length,8);
+assert.equal(m.interactions.length,4);
+assert.equal(new Set(m.interactions.map(x=>x.pair.slice().sort().join(':'))).size,4);
+const matrix=m.fourCombinations();
+assert.equal(matrix.length,4);
+assert.deepStrictEqual(matrix.map(x=>[x.audit,x.sensitive]),[[false,false],[true,false],[false,true],[true,true]]);
+assert.deepStrictEqual(matrix.map(x=>x.scores.equity),[50,57,50,74]);
+assert.deepStrictEqual(matrix.map(x=>x.scores.privacy),[50,50,31,28]);
+assert.ok(matrix[3].fired.some(x=>x.id==='I1a'));
+assert.ok(!matrix[2].fired.some(x=>x.id==='I1a'));
+const a=m.calculate({ai:true,audit:false});
+const b=m.calculate({ai:true,audit:true});
+assert.ok(a.fired.some(x=>x.id==='I2a'));
+assert.ok(b.fired.some(x=>x.id==='I2b'));
+const c=m.calculate({structured:true,appeal:true});
+assert.ok(c.fired.some(x=>x.id==='I3a'));
+const d=m.calculate({ai:true,efficient:true});
+assert.ok(d.fired.some(x=>x.id==='I4a'));
+for(let mask=0;mask<64;mask++){
+ let decisions={};m.decisions.forEach((v,i)=>{decisions[v.key]=Boolean(mask&(1<<i));});
+ const result=m.calculate(decisions);
+ assert.deepStrictEqual(result,m.calculate(decisions),'Model must be deterministic');
+ for(const ind of result.indicators)assert.ok(ind.value>=0&&ind.value<=100);
+ assert.equal(Object.keys(result.scores).length,8);
+}
+console.log('PASS: 64 combinations, 8 indicators, 4 unique decision pairs, interaction audit, deterministic output.');
+console.table(matrix.map(row=>({audit:row.audit,sensitive:row.sensitive,equity:row.scores.equity,privacy:row.scores.privacy,governance:row.scores.governance})));
