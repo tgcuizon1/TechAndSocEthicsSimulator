@@ -1,53 +1,177 @@
-(function(){
- 'use strict';
- const m=window.RecruitmentEthicsModel;
- if(!m){console.error('Model missing');return;}
- const $=s=>document.querySelector(s);
- const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const srcLinks=ids=>ids.map(id=>`<a target="_blank" rel="noopener noreferrer" href="${esc(m.bibliography[id].url)}">${esc(m.bibliography[id].short)}</a>`).join(' · ');
- const names={};m.indicators.forEach(i=>names[i.key]=i.label);
- const deltas=delta=>Object.entries(delta).map(([k,v])=>`${esc(names[k])} <b>${v>0?'+':''}${v}</b>`).join(' · ');
- const state=Object.assign({},m.defaults);
- function initSimulator(){
-  const params=new URLSearchParams(location.search);
-  m.decisions.forEach(d=>{state[d.key]=params.get(d.key)==='1';});
-  const controls=$('#decision-controls');
-  controls.innerHTML=m.decisions.map(d=>`<div class="decision"><div class="decision-head">${esc(d.label)}</div><div class="choices"><button class="choice" type="button" data-key="${d.key}" data-set="0">${esc(d.off)}</button><button class="choice" type="button" data-key="${d.key}" data-set="1">${esc(d.on)}</button></div><p class="decision-desc">${esc(d.note)}</p></div>`).join('');
-  controls.addEventListener('click',event=>{const b=event.target.closest('button[data-key]');if(!b)return;state[b.dataset.key]=b.dataset.set==='1';render();});
-  $('#reset-btn').addEventListener('click',()=>{Object.assign(state,m.defaults);render();});
-  render();
- }
- function render(){
-  const result=m.calculate(state);
-  const params=new URLSearchParams();m.decisions.forEach(d=>{if(state[d.key])params.set(d.key,'1');});
-  if (location.protocol !== 'about:') history.replaceState(null,'',location.pathname+(params.toString()?'?'+params:''));
-  document.querySelectorAll('.choice').forEach(b=>{const pressed=state[b.dataset.key]===(b.dataset.set==='1');b.setAttribute('aria-pressed',String(pressed));});
-  $('#indicator-grid').innerHTML=result.indicators.map(ind=>`<article class="indicator"><div class="area">${esc(ind.area)}</div><header><div class="name">${esc(ind.label)}</div><div class="score">${ind.value}<span style="color:#789;font-size:.75rem;font-weight:500"> /100</span></div></header><div class="bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${ind.value}" aria-label="${esc(ind.label)} hypothetical index"><div class="fill" style="width:${ind.value}%"></div></div><p>${esc(ind.description)}</p></article>`).join('');
-  $('#active-rules').innerHTML=result.fired.length?result.fired.map(r=>`<div class="rule"><div class="rule-title"><span><span class="rule-code">${esc(r.id)}</span> ${esc(r.title)}</span><span class="tag${r.kind==='Interaction'?' tag-amber':''}">${esc(r.kind)}</span></div><div class="rule-deltas">${deltas(r.delta)}</div><p>${esc(r.why)}</p><p class="src">Evidence: ${srcLinks(r.sources)}</p></div>`).join(''):'<div class="note">Baseline: no option has been enabled. Every indicator begins at an illustrative 50; this does not establish neutral or fair outcomes.</div>';
-  $('#count-rules').textContent=`${result.fired.length} triggered rules · ${result.activeInteractions.length} interaction adjustments`;
-  const matrix=m.fourCombinations();
-  $('#first-matrix-body').innerHTML=matrix.map(row=>`<tr class="${state.audit===row.audit&&state.sensitive===row.sensitive?'active':''}"><td>${row.audit?'Yes':'No'}</td><td>${row.sensitive?'Restricted':'None'}</td><td><strong>${row.scores.equity}</strong></td><td><strong>${row.scores.privacy}</strong></td><td>${['No subgroup audit; minimal data','Process audits only; no direct group comparisons','Sensitive data kept without audit benefit','Subgroup review feasible with privacy obligations'][matrix.findIndex(x=>x.audit===row.audit&&x.sensitive===row.sensitive)]}</td></tr>`).join('');
-  let insights=[];
-  if(state.sensitive&&!state.audit)insights.push('Privacy cost without direct subgroup auditing: the policy collects sensitive attributes but does not use them for the stated fairness-audit purpose.');
-  if(state.sensitive&&state.audit)insights.push('Equity–privacy trade-off: restricted protected-group information enables more direct subgroup analysis but raises minimization and security duties.');
-  if(state.ai&&!state.audit)insights.push('Automation without impact review adds a documented oversight gap. This is a risk flag, not a finding of discrimination.');
-  if(state.ai&&state.audit)insights.push('AI triage plus an audit supports more systematic oversight, but testing and remediation remain necessary.');
-  if(state.structured&&state.appeal)insights.push('A structured rubric makes appeals more inspectable because reviewers can examine documented criteria.');
-  if(state.ai&&state.efficient)insights.push('Energy-conscious AI settings are relevant because AI triage introduces a computational workload.');
-  if(!insights.length)insights.push('Select policy options to reveal explicit interactions and their assumptions.');
-  $('#stakeholder-insights').innerHTML=insights.map(x=>`<li>${esc(x)}</li>`).join('');
- }
- function renderModelPage(){
-  const base=$('#base-rules');
-  base.innerHTML=m.baseRules.map(r=>`<tr><td><b>${r.id}</b> ${esc(r.name)}</td><td>${deltas(r.delta)}</td><td>${esc(r.why)}</td><td>${srcLinks(r.sources)}</td></tr>`).join('');
-  $('#pair-rules').innerHTML=m.interactions.map(r=>`<article class="card"><div class="kicker"><span class="tag">${r.id}</span> <b>${esc(r.name)}</b></div><p>${esc(r.reason)}</p>${r.variants.map(v=>`<p><b>${v.id}</b> · ${deltas(v.delta)}. ${esc(v.why)}</p>`).join('')}<p class="src">Evidence: ${srcLinks(r.sources)}</p></article>`).join('');
-  $('#model-matrix-body').innerHTML=m.fourCombinations().map((row,i)=>`<tr><td>${row.audit?'Enabled':'Disabled'}</td><td>${row.sensitive?'Restricted dataset':'Not collected'}</td><td><b>${row.scores.equity}</b></td><td><b>${row.scores.privacy}</b></td><td>${['Limited subgroup visibility; least added data exposure','Process audit, but no direct subgroup rates','Data exposure without audit use','More direct subgroup audit, with privacy trade-off'][i]}</td></tr>`).join('');
- }
- function renderReferences(){
-   $('#references-list').innerHTML=Object.entries(m.bibliography).map(([id,b])=>`<div class="citation"><span class="tag">${esc(id)}</span><p>${esc(b.text)}</p><a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">Read the source</a></div>`).join('');
- }
- const page=document.body.dataset.page;
- if(page==='simulator')initSimulator();
- if(page==='model')renderModelPage();
- if(page==='references')renderReferences();
+(() => {
+  'use strict';
+  if (!window.EthicsModel)
+    return;
+  const M = window.EthicsModel;
+  const $ = id => document.getElementById(id);
+  const policy = { ...M.DEFAULT };
+  let previousResult = null;
+  const color = { teal: '#14968c', blue: '#4f83c2', green: '#3c9b71', slate: '#7a8293' };
+  function make(tag, cls, text) {
+    const e = document.createElement(tag); if (cls)
+      e.className = cls; if (text !== undefined)
+      e.textContent = text; return e;
+  }
+  function renderControls() {
+    const host = $('policy-controls');
+    if (!host)
+      return;
+    host.replaceChildren();
+    M.DECISIONS.forEach((d, i) => {
+      const field = make('fieldset', 'policy');
+      const legend = make('legend', 'policy-title', `${d.id}  ${d.name}`);
+      field.append(legend);
+      field.append(make('p', 'hint', d.description));
+      const choices = make('div', 'choices');
+      choices.setAttribute('role', 'radiogroup');
+      choices.setAttribute('aria-label', d.name);
+      d.options.forEach(o => {
+        const label = make('label', 'choice');
+        const input = make('input');
+        input.type = 'radio';
+        input.name = d.id;
+        input.value = o.id;
+        input.checked = policy[d.id] === o.id;
+        input.addEventListener('change', () => { policy[d.id] = o.id; renderResults(d.id); });
+        const span = make('span', '', o.label);
+        label.append(input, span);
+        choices.append(label);
+      });
+      field.append(choices);
+      const info = window.EthicsExplain && window.EthicsExplain.DECISION_RATIONALES[d.id];
+      if (info) {
+        const details = make('details', 'choice-rationale');
+        details.append(make('summary', '', 'Why these three choices?'));
+        const content = make('div', 'choice-rationale-content');
+        content.append(make('p', '', info.why));
+        const ul = make('ul');
+        for (const opt of d.options) {
+          const item = make('li');
+          const strong = make('strong', '', `${opt.label}: `);
+          item.append(strong, document.createTextNode(info.options[opt.id].explain));
+          ul.append(item);
+        }
+        content.append(ul);
+        const link = make('a', '', `Research and methods for ${d.id}`);
+        link.href = `model.html#decision-${d.id}`;
+        content.append(link);
+        details.append(content);
+        field.append(details);
+      }
+      host.append(field);
+    });
+  }
+  function renderResults(changedDecision = null) {
+    const res = M.evaluate(policy);
+    const host = $('indicator-results');
+    host.replaceChildren();
+    M.INDICATORS.forEach(ind => {
+      const value = res.values[ind.id];
+      const card = make('article', 'indicator');
+      card.style.setProperty('--accent', color[ind.tone]);
+      const top = make('div', 'indicator-top');
+      const names = make('div');
+      names.append(make('span', 'metric-group', ind.group), make('h3', 'metric-name', ind.name));
+      const score = make('div', 'metric-score');
+      const number = make('span', 'number', String(value));
+      score.append(number, make('span', 'of', '/ 100'));
+      top.append(names, score);
+      const meter = make('div', 'bar');
+      meter.setAttribute('role', 'progressbar');
+      meter.setAttribute('aria-label', ind.name);
+      meter.setAttribute('aria-valuemin', '0');
+      meter.setAttribute('aria-valuemax', '100');
+      meter.setAttribute('aria-valuenow', String(value));
+      const fill = make('span', 'fill');
+      fill.style.width = `${value}%`;
+      meter.append(fill);
+      const explanation = make('div', 'indicator-note', ind.help);
+      const details = make('details', 'metric-details');
+      const summary = make('summary', '', `Why ${value}?`);
+      details.append(summary);
+      const list = make('ul', 'trace-list');
+      const traces = res.trace.filter(t => t.indicator === ind.id);
+      if (traces.length === 0) {
+        list.append(make('li', '', 'No rule changes this indicator from its illustrative starting value of 50.'));
+      }
+      for (const t of traces) {
+        const li = make('li');
+        const label = t.delta > 0 ? `+${t.delta}` : String(t.delta);
+        li.textContent = `${t.name}: ${label}`;
+        list.append(li);
+      }
+      details.append(list);
+      card.append(top, meter, explanation, details);
+      host.append(card);
+    });
+    $('changes-count').textContent = `${res.active.length} interactions active`;
+    const interpreter = window.EthicsInterpretation;
+    if (interpreter) {
+      const summary = interpreter.renderSummary(M, res, previousResult, changedDecision);
+      for (const [target, items] of [['insight-why', summary.why], ['insight-people', summary.impacts]]) {
+        const list = $(target);
+        list.replaceChildren();
+        for (const item of items)
+          list.append(make('li', '', item));
+      }
+      $('insight-tradeoff').textContent = summary.tradeoff;
+    }
+    // Explain all six chosen base rules and every currently active interaction.
+    const cardsRoot = $('rule-cards');
+    if (cardsRoot && window.EthicsRuleCards) {
+      cardsRoot.replaceChildren();
+      const cards = window.EthicsRuleCards.build(M, res);
+      $('rule-card-count').textContent = `${M.DECISIONS.length} policy rules · ${res.active.length} interaction${res.active.length === 1 ? '' : 's'}`;
+      const indicatorName = Object.fromEntries(M.INDICATORS.map(ind => [ind.id, ind.name]));
+      const sourceById = Object.fromEntries(M.SOURCES.map(source => [source.id, source]));
+      for (const r of cards) {
+        const card = make('article', 'rule-card');
+        const top = make('div', 'rule-card-top');
+        const identity = make('div', 'rule-card-identity');
+        identity.append(make('span', 'rule-id', r.id), make('h3', 'rule-card-title', r.heading));
+        const type = make('span', `rule-kind ${r.kind === 'interaction' ? 'rule-kind-interaction' : 'rule-kind-base'}`, r.kind === 'interaction' ? 'Interaction' : 'Base rule');
+        top.append(identity, type);
+        const effects = make('p', 'rule-effects');
+        effects.textContent = Object.entries(r.deltas).map(([id, delta]) => `${indicatorName[id]} ${delta > 0 ? '+' : ''}${delta}`).join(' · ') || 'No modeled score change';
+        const explain = make('p', 'rule-description', r.detail);
+        const citations = make('div', 'rule-citations');
+        citations.append(make('span', 'rule-citations-label', 'Research context: '));
+        r.sources.forEach((sid, i) => {
+          const source = sourceById[sid];
+          if (i)
+            citations.append(document.createTextNode(' · '));
+          if (source) {
+            const link = make('a', '', source.name);
+            link.href = source.url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.title = source.title;
+            citations.append(link);
+          }
+          else
+            citations.append(document.createTextNode(sid));
+        });
+        card.append(top, effects, explain, citations);
+        if (r.warning) {
+          const warning = make('p', 'rule-warning', 'Attention: this combination has a policy feasibility or oversight concern.');
+          card.append(warning);
+        }
+        cardsRoot.append(card);
+      }
+    }
+    previousResult = res;
+    const tbody = $('rule-rows');
+    tbody.replaceChildren();
+    M.DECISIONS.forEach(d => { const opt = d.options.find(o => o.id === policy[d.id]); const tr = make('tr'); tr.append(make('td', '', `${d.id} · ${opt.label}`), make('td', '', Object.entries(opt.effect).map(([k, v]) => `${k} ${v > 0 ? '+' : ''}${v}`).join(' · ')), make('td', '', M.SOURCES.find(s => s.id === d.source)?.name || d.source)); tbody.append(tr); });
+    for (const x of res.active) {
+      const tr = make('tr');
+      tr.append(make('td', '', `${x.id} · ${x.name}`), make('td', '', Object.entries(x.delta).map(([k, v]) => `${k} ${v > 0 ? '+' : ''}${v}`).join(' · ')), make('td', '', x.sources.map(id => M.SOURCES.find(s => s.id === id)?.name || id).join('; ')));
+      tbody.append(tr);
+    }
+  }
+  function init() {
+    if (!$('policy-controls'))
+      return; renderControls(); renderResults(); $('reset').addEventListener('click', () => { Object.assign(policy, M.DEFAULT); renderControls(); previousResult = null; renderResults(); });
+  }
+  document.addEventListener('DOMContentLoaded', init);
 })();

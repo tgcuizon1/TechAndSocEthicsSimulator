@@ -1,8 +1,98 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simulator | Recruitment Ethics Lab</title><link rel="stylesheet" href="style.css"></head><body data-page="simulator">
-<header class="site"><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">RE</span> Recruitment Ethics Lab</a><nav class="nav-links" aria-label="Site navigation"><a href="index.html">Home</a><a href="simulator.html" aria-current="page">Simulator</a><a href="model.html">How it works</a><a href="references.html">References & AI use</a></nav></div></header>
-<main class="container"><div class="eyebrow">02 / Interactive simulator</div><h1 class="page-title">Change policies. Examine consequences.</h1><p class="intro">Select recruitment governance policies on the left. The transparent rule engine recalculates eight hypothetical indices on the right. Indicators measure <strong>policy safeguards and trade-offs</strong>, not applicants or actual employment outcomes.</p>
-<div class="note" style="margin:20px 0"><strong>Important:</strong> The default 50 and every increment are illustrative, uncalibrated teaching values. They are NOT percentages, forecasts, ethical ratings of applicants, or proven effect sizes. Click <a href="model.html">How it works</a> for every rule and its source.</div>
-<div class="sim-layout"><aside class="card controls" aria-label="Recruitment policy settings"><div class="panel-head"><h2>Decision policies</h2><span class="tag">6 decisions</span></div><div id="decision-controls"></div><div class="controls-foot"><button id="reset-btn" class="btn btn-light" type="button">Reset decisions</button><span class="subtle">Share a scenario by copying this page's URL.</span></div></aside><div><section class="card"><div class="panel-head"><h2>Consequences</h2><span class="tag">Live rule calculations</span></div><div class="indicators" id="indicator-grid" aria-live="polite"></div></section><section class="section card"><div class="panel-head"><h2>Why the indicators changed</h2><span class="subtle" id="count-rules"></span></div><div class="rule-list" id="active-rules" aria-live="polite"></div></section></div></div>
-<section class="section card"><div class="panel-head"><h2>Foundational interaction: fairness audit × protected data</h2><span class="tag tag-amber">2 × 2 decision table</span></div><p class="intro">Below, all other decisions are held OFF. The highlighted row reflects the two currently selected options; values are illustrative indices, not experimental results.</p><div class="table-scroll"><table><thead><tr><th>Audit enabled?</th><th>Protected data</th><th>Equity safeguards</th><th>Privacy protection</th><th>Interpretation</th></tr></thead><tbody id="first-matrix-body"></tbody></table></div><p class="table-note">Academic basis: Veale & Binns (2017), with privacy duties from the Philippines' Data Privacy Act IRR (2016).</p></section>
-<section class="section grid-2"><article class="card"><h2>Stakeholder consequences and trade-offs</h2><ul class="list-clean" id="stakeholder-insights" aria-live="polite"></ul><p class="subtle">Affected stakeholders include applicants, recruiters, hiring managers, oversight staff, and the public/environment. No personal application data is used here.</p></article><article class="card"><h2>Not a real hiring system</h2><p>This is a policy discussion tool. It contains no resumes, applicant profiles, prediction targets, or ranking model. The research does not determine these numerical coefficients; they are open for group revision.</p><a class="btn btn-light" href="model.html">Read calculation logic →</a></article></section>
-<footer class="footer"><span>IS 201 · Algorithmic fairness in personnel selection</span><span>All values are hypothetical.</span></footer></main><script src="model.js"></script><script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Simulator | Recruitment Ethics Lab</title>
+    <meta name="description" content="Explore trade-offs in recruitment policies by changing six decisions and viewing seven indicators.">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="nav">
+      <div class="shell">
+        <a class="brand" href="index.html">RECRUITMENT <em>ETHICS LAB</em>
+        </a>
+        <nav class="navlinks" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a class="active" href="simulator.html" aria-current="page">Simulator</a>
+          <a href="model.html">How it works</a>
+          <a href="references.html">References</a>
+        </nav>
+      </div>
+    </header>
+    <div class="shell hero">
+      <p class="eyebrow">Interactive simulator</p>
+      <h1>Change policies. See the consequences.</h1>
+      <p class="lead">Pick a recruitment policy on the left. The seven indicators on the right update instantly. Compare the trade-offs as you change your choices.</p>
+      <div class="disclaimer">
+        <strong>Teaching model:</strong> The 0–100 numbers and rule weights are illustrative, not measured fairness, privacy, hiring outcomes, energy use, or legal compliance. Research supports the relationships—not these exact values.</div>
+    </div>
+    <main class="shell main">
+      <div class="layout">
+        <section class="panel" aria-label="Recruitment policy decisions">
+          <div class="panel-head">
+            <h2>Recruitment decisions</h2>
+            <button class="reset" id="reset" type="button">Reset</button>
+          </div>
+          <div id="policy-controls"></div>
+        </section>
+        <section class="panel" aria-label="Ethical indicator results" aria-live="polite">
+          <div class="panel-head">
+            <h2>Ethical indicators</h2>
+            <span class="pill" id="changes-count">Live results</span>
+          </div>
+          <div class="result-grid" id="indicator-results"></div>
+        </section>
+      </div>
+      <section class="interpretation" aria-label="Interpretation of recruitment consequences" aria-live="polite">
+        <div class="insight-col">
+          <h2>Key drivers at a glance</h2>
+          <ul id="insight-why"></ul>
+        </div>
+        <div class="insight-col">
+          <h2>Who gains, who loses</h2>
+          <ul id="insight-people"></ul>
+        </div>
+        <div class="insight-col">
+          <h2>The trade-off</h2>
+          <p id="insight-tradeoff"></p>
+        </div>
+      </section>
+      <section class="panel rule-breakdown" aria-label="Detailed explanation of active rules">
+        <div class="rule-breakdown-head">
+          <h2>Why the indicators changed</h2>
+          <span class="muted" id="rule-card-count" aria-live="polite">Selected rules and interactions</span>
+        </div>
+        <p class="rule-breakdown-intro">Each card explains one selected recruitment policy or active interaction. Its indicator adjustments are <strong>illustrative classroom values</strong>; cited research supports the underlying concern, not the exact point changes.</p>
+        <div class="rule-cards" id="rule-cards" aria-live="polite"></div>
+      </section>
+      <details class="panel secondary-panel" id="explain">
+        <summary>Show the rules behind the numbers <span class="muted" style="font-weight:400">View the exact changes and supporting research</span>
+        </summary>
+        <p class="section-copy">Each indicator starts at 50. A selected option applies the illustrated effects shown here, then relevant decision-pair interactions modify the affected indicators. Results are capped between 0 and 100. Values are hypothetical and intended to make ethical trade-offs visible.</p>
+        <div class="table-wrap">
+          <table class="rule-table">
+            <thead>
+              <tr>
+                <th>Triggered rule</th>
+                <th>Illustrative effect</th>
+                <th>Research foundation</th>
+              </tr>
+            </thead>
+            <tbody id="rule-rows"></tbody>
+          </table>
+        </div>
+        <p class="note">Read the <a href="model.html">full rule method</a> and the <a href="references.html">original sources</a>. This simulation never processes real applicants or ranks candidates.</p>
+      </details>
+    </main>
+    <footer class="foot">
+      <div class="shell">IS 201 · Technology and Society Ethics Simulator · Academic demonstration, not a hiring tool. <a href="model.html">Model details</a> · <a href="references.html">Research</a>
+      </div>
+    </footer>
+    <script src="model.js"></script>
+    <script src="interpretation.js"></script>
+    <script src="rule_cards.js"></script>
+    <script src="model_explain.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
