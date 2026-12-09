@@ -1,0 +1,14 @@
+{
+  "name": "recruitment-ethics-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Educational simulation of recruitment-policy trade-offs",
+  "scripts": {
+    "test": "node tests.js && node tests_documentation.js",
+    "format": "prettier --write \"**/*.{js,css,html,json,md}\"",
+    "format:check": "prettier --check \"**/*.{js,css,html,json,md}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2"
+  }
+}

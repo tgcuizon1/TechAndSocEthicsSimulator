@@ -1,10 +1,96 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How the Model Works | Recruitment Ethics Lab</title><link rel="stylesheet" href="style.css"></head><body data-page="model">
-<header class="site"><div class="nav-wrap"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">RE</span> Recruitment Ethics Lab</a><nav class="nav-links" aria-label="Site navigation"><a href="index.html">Home</a><a href="simulator.html">Simulator</a><a href="model.html" aria-current="page">How it works</a><a href="references.html">References & AI use</a></nav></div></header>
-<main class="container"><div class="eyebrow">03 / Explainable model</div><h1 class="page-title">Every rule is inspectable.</h1><p class="intro">This prototype uses explicit Boolean decisions, additive rule contributions, and four pairwise adjustments. It does not contain an ML model or rank people. Every firing rule appears on the simulator page with its provenance.</p>
-<section class="section"><div class="formula"><strong>Pedagogical formula</strong><p><code>Index[k] = clamp(50 + SUM(active base rules[k]) + SUM(active pairwise adjustments[k]), 0, 100)</code></p><p style="color:#c8e5e9;font-size:.86rem">There are no fitted model parameters. Fifty is a visual midpoint without measured meaning. Positive values indicate a stronger illustrative safeguard for that dimension; negative values indicate a potential burden or exposure. Values across indicators are <em>not directly comparable</em>. This is a first prototype that the group should revise based on stronger local evidence.</p></div></section>
-<section class="section"><div class="section-title"><h2>Base decision rules</h2></div><p class="intro">The sources establish plausible directions or trade-offs. The exact point changes were chosen for explainability, not derived from regression, studies, or field data.</p><div class="table-scroll"><table><thead><tr><th>Rule</th><th>Hypothetical effect</th><th>Assumption and limitation</th><th>Research source</th></tr></thead><tbody id="base-rules"></tbody></table></div></section>
-<section class="section"><div class="section-title"><h2>Four distinct interaction pairs</h2></div><div class="grid-2" id="pair-rules"></div></section>
-<section class="section"><div class="section-title"><h2>First interaction — four possibilities</h2></div><div class="table-scroll"><table><thead><tr><th>Audit</th><th>Protected data</th><th>Equity index</th><th>Privacy index</th><th>Ethical interpretation</th></tr></thead><tbody id="model-matrix-body"></tbody></table></div><p class="table-note">All other decisions OFF. A direct protected-group audit can be more feasible with restricted data, but collecting it introduces privacy obligations. No setting guarantees nondiscrimination.</p></section>
-<section class="section grid-2"><article class="card"><h3>Why these are interactions, not independent bonuses</h3><p>For each interaction, changing one policy changes the <em>effect of the other</em>. Example: AI screening without an audit triggers a separate risk adjustment, while AI plus audit triggers a different oversight adjustment. That cannot be reproduced by adding two unrelated single-policy effects.</p></article><article class="card"><h3>What the evidence cannot establish</h3><p>None of the cited studies estimates these eight outcomes for a Philippine employer. Actual fairness requires applicant-group outcomes, job-related validation, auditing quality, lawful data handling, stakeholder participation, and transparent assumptions. These indices must not be interpreted as measured risk or compliance.</p></article></section>
-<section class="section"><div class="callout"><b>Academic model improvement for the final submission:</b> Ask the group whether to (a) keep transparently hypothetical point values, (b) replace them with qualitative ratings based on documented rules, or (c) collect credible aggregate data to calibrate selected effects. Do not claim numerical weights are empirically validated unless they actually are.</div></section>
-<footer class="footer"><span>IS 201 · Rule-based, not AI-generated judgments</span><span><a href="references.html">Research references</a></span></footer></main><script src="model.js"></script><script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Research &amp; Algorithms | Recruitment Ethics Lab</title>
+    <meta name="description" content="Academic rationale for all recruitment choices and the exact pairwise rule algorithms used in the simulator.">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <header class="nav">
+      <div class="shell">
+        <a class="brand" href="index.html">RECRUITMENT <em>ETHICS LAB</em>
+        </a>
+        <nav class="navlinks" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="simulator.html">Simulator</a>
+          <a href="model.html" class="active" aria-current="page">How it works</a>
+          <a href="references.html">References</a>
+        </nav>
+      </div>
+    </header>
+    <main class="shell content research-doc">
+      <p class="eyebrow">Academic foundation · Transparent algorithms</p>
+      <h1>Why these choices—and how the rules work</h1>
+      <p class="lead">A closer look at the six recruitment decisions, 18 policy options, and five decision-pair interactions. Open any section to see the academic reasoning and the code-level behavior behind the numbers.</p>
+      <div class="doc-quicklinks">
+        <a href="#decision-section">Decision choices</a>
+        <a href="#interaction-section">Algorithms per interaction</a>
+        <a href="#indicator-section">Indicator meanings</a>
+        <a href="#method-section">Overall calculation</a>
+      </div>
+      <div class="method-note">
+        <strong>Research versus simulation:</strong> academic work motivates the ethical relationships and comparisons; the three-choice classifications, conditional branches, and numerical adjustments are our group’s <strong>illustrative modeling assumptions</strong>. No study cited here estimated the specific point values.</div>
+      <section id="decision-section" class="doc-section">
+        <div class="doc-section-head">
+          <div>
+            <p class="eyebrow">01 / Decision variables</p>
+            <h2>Why each recruitment option exists</h2>
+            <p>Open each decision to compare all three alternatives, the rationale for including them, and the source. Options A, B and C are not universal ethical rankings.</p>
+          </div>
+          <button type="button" id="toggle-decisions" class="subtle-button">Expand all</button>
+        </div>
+        <div id="decision-accordions" class="accordion-stack"></div>
+      </section>
+      <section id="interaction-section" class="doc-section">
+        <div class="doc-section-head">
+          <div>
+            <p class="eyebrow">02 / Computational methods</p>
+            <h2>Five interactions, five explainable checks</h2>
+            <p>Each interaction is a <strong>deterministic pairwise conditional rule</strong>, not a separately trained algorithm. Open one to see its computer-science method, exact conditions, a 3 × 3 outcome table computed from <code>model.js</code>, and research justification.</p>
+          </div>
+          <button type="button" id="toggle-interactions" class="subtle-button">Expand all</button>
+        </div>
+        <div id="interaction-accordions" class="accordion-stack"></div>
+      </section>
+      <section id="indicator-section" class="doc-section">
+        <p class="eyebrow">03 / Consequence indicators</p>
+        <h2>What the seven outputs represent</h2>
+        <div class="table-wrap">
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Indicator</th>
+                <th>What higher values represent in this simulation</th>
+                <th>Required project dimension</th>
+              </tr>
+            </thead>
+            <tbody id="indicator-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="method-section" class="doc-section">
+        <p class="eyebrow">04 / Whole-system algorithm</p>
+        <h2>How the indicator values are calculated</h2>
+        <div class="formula-panel">
+          <code>score[k] = clamp(50 + Σ optionEffect[k] + Σ activeInteractionEffect[k], 0, 100)</code>
+          <p>1. Read six choices → 2. Apply six selected base rules → 3. Evaluate the five conditional rules → 4. Sum the applicable changes → 5. Clamp values from 0–100 → 6. Explain the active rules and remaining trade-offs.</p>
+        </div>
+        <p>
+          <strong>Computer science classification:</strong> a deterministic, knowledge-based production-rule system using categorical variables, conditional branching, pairwise feature interactions, and bounded numerical outputs. X2 adds a constraint-inspired feasibility warning, but <strong>does not enforce a hard prohibition</strong> in the present code. It does not run a Genetic Algorithm, train an AI model, or identify the objectively best recruitment practice.</p>
+        <p>
+          <strong>Why this method:</strong> the configuration space is small (3⁶ = 729), so explicit conditional rules are simple to inspect, test exhaustively, and explain to a nontechnical audience. Constraint-programming literature (<a href="https://cs.uwaterloo.ca/~vanbeek/Publications/cphandbook.html" target="_blank" rel="noopener noreferrer">Rossi, van Beek &amp; Walsh, 2006</a>) establishes the value of making decision relationships explicit; <a href="https://doi.org/10.6028/NIST.AI.100-1" target="_blank" rel="noopener noreferrer">NIST (2023)</a> emphasizes transparent documentation of assumptions and limitations. Neither validates our simulated coefficients.</p>
+        <div class="method-note">
+          <strong>Use with care:</strong> a high “equity safeguards” score does not measure actual discrimination, a higher sustainability proxy is not a carbon-footprint measurement, and choosing an independent auditor does not prove legal compliance. The simulator uses no real applicant information and makes no hiring recommendations.</div>
+      </section>
+      <p class="note">All linked references appear in the <a href="references.html">research bibliography</a>. Return to the <a href="simulator.html">live simulator</a> to test any of the 729 hypothetical policy configurations.</p>
+    </main>
+    <footer class="foot">
+      <div class="shell">IS 201 · Technology and Society Ethics Simulator · Classroom model, not a hiring tool.</div>
+    </footer>
+    <script src="model.js"></script>
+    <script src="model_explain.js"></script>
+    <script src="model_page.js"></script>
+  </body>
+</html>
